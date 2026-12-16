@@ -1,0 +1,35 @@
+<configuration>
+    <!--
+      Cadence daemon + `cadence run` supervisor logs.
+
+      There is intentionally no ConsoleAppender. When `cadence run` supervises
+      an interactive TUI (Claude Code, Codex, Gemini CLI, ...), any stray write
+      to stdout/stderr lands mid-frame on the child's pty output and corrupts
+      the rendering: spinners stack, cursor positioning desyncs, picker
+      prompts stop responding. All diagnostics go to a rolling file in
+      ~/.cadence/logs/cadence.log instead. Tail it with:
+
+          tail -f ~/.cadence/logs/cadence.log
+
+      pty4j is chatty at DEBUG and almost never useful to end users; we cap
+      it at WARN so its startup-time native-extraction logs don't even
+      reach the file unless something actually goes wrong.
+    -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${user.home}/.cadence/logs/cadence.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${user.home}/.cadence/logs/cadence-%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+            <maxHistory>14</maxHistory>
+            <totalSizeCap>200MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="info">
+        <appender-ref ref="FILE"/>
+    </root>
+
+    <logger name="com.pty4j" level="warn"/>
+</configuration>

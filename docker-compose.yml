@@ -1,0 +1,29 @@
+# Local development services for Dagrofa AI.
+#
+# Phase 3 of the migration (event log) needs Postgres. Bring it up with:
+#
+#     docker compose up -d
+#
+# The :server module connects to it with the defaults below; override via the
+# DAGROFA_AI_DB_URL / DAGROFA_AI_DB_USER / DAGROFA_AI_DB_PASSWORD environment variables.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dagrofa-ai-postgres
+    environment:
+      POSTGRES_DB: dagrofa-ai
+      POSTGRES_USER: dagrofa-ai
+      POSTGRES_PASSWORD: dagrofa-ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - dagrofa-ai-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dagrofa-ai -d dagrofa-ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dagrofa-ai-pg-data:

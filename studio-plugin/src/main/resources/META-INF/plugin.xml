@@ -1,0 +1,26 @@
+<idea-plugin>
+    <id>dk.mustache.dagrofa.core.studio</id>
+    <name>Cadence</name>
+    <vendor>Mustache</vendor>
+
+    <description><![CDATA[
+        Reports Claude Code and Codex sessions running in the IDE terminal to the
+        Cadence cockpit: which project they belong to, whether they are working or
+        waiting on a prompt, and which tab to focus.
+    ]]></description>
+
+    <dependencies>
+        <plugin id="com.intellij.modules.platform"/>
+        <plugin id="org.jetbrains.plugins.terminal"/>
+        <module name="intellij.terminal.frontend"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="dk.mustache.dagrofa.core.studio.CadenceStartup"/>
+        <notificationGroup id="Cadence" displayType="BALLOON"/>
+        <toolWindow
+            id="Cadence"
+            anchor="right"
+            factoryClass="dk.mustache.dagrofa.core.studio.CockpitToolWindowFactory"/>
+    </extensions>
+</idea-plugin>

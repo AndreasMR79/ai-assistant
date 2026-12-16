@@ -1,0 +1,23 @@
+-- Outbox.sq — the daemon's durable offline event buffer (build plan Phase 4).
+--
+-- SQLDelight generates `OutboxDatabase` + `OutboxQueries` from this file.
+-- One row per event that couldn't reach the server; drained in id order on
+-- reconnect.
+
+CREATE TABLE IF NOT EXISTS outboxEvent (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    payload   TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+);
+
+enqueue:
+INSERT INTO outboxEvent(payload, createdAt) VALUES (?, ?);
+
+all:
+SELECT * FROM outboxEvent ORDER BY id;
+
+deleteById:
+DELETE FROM outboxEvent WHERE id = ?;
+
+count:
+SELECT count(*) FROM outboxEvent;
